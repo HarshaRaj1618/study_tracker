@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>APPSC Group-I Syllabus Tracker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b2540;
+      --muted: #68738c;
+      --line: #e5e9f1;
+      --surface: #fff;
+      --canvas: #f5f7fb;
+      --accent: #5b5bd6;
+      --accent-soft: #eeefff;
+      --green: #16815e;
+      --green-soft: #e8f6ef;
+      --amber: #a96713;
+      --amber-soft: #fff4df;
+      --shadow: 0 10px 30px rgba(31, 45, 82, .055);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      min-width: 320px;
+    }
+
+    button, a { font: inherit; }
+    button { color: inherit; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 26px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: -.06em;
+    }
+
+    .brand-name { font-size: 14px; font-weight: 750; }
+    .brand-caption { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .nav-label { margin: 0 9px 10px; color: #8992a7; font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .paper-nav { display: grid; gap: 7px; }
+
+    .paper-button, .topic-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .paper-button {
+      border-radius: 11px;
+      background: transparent;
+      padding: 11px 12px;
+      color: #536079;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .paper-button:hover { background: #f6f7fb; }
+    .paper-button.active { background: var(--accent-soft); color: var(--accent); }
+    .paper-number { font-size: 11px; opacity: .75; }
+
+    .topic-nav { margin: 13px 0 0 18px; padding-left: 13px; border-left: 1px solid var(--line); display: grid; gap: 4px; }
+    .topic-link { border-radius: 8px; padding: 9px 10px; color: #6b758c; font-size: 12px; line-height: 1.35; }
+    .topic-link:hover { color: var(--ink); background: #f7f8fb; }
+    .topic-link.active { color: var(--accent); background: #f3f3ff; font-weight: 700; }
+    .topic-dot { flex: 0 0 6px; height: 6px; border-radius: 50%; background: #c7ccda; }
+    .topic-link.active .topic-dot { background: var(--accent); }
+    .topic-percent { margin-left: auto; color: #8992a7; font-size: 9px; font-weight: 700; }
+    .topic-link.active .topic-percent { color: var(--accent); }
+
+    .sidebar-note {
+      margin-top: auto;
+      border: 1px solid #e9eafa;
+      border-radius: 12px;
+      background: #f8f8ff;
+      padding: 13px;
+      color: #656d86;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+    .sidebar-note strong { display: block; color: var(--ink); margin-bottom: 3px; }
+
+    .main { min-width: 0; padding: 28px clamp(18px, 4vw, 52px) 48px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 30px; }
+    .eyebrow { margin: 0 0 5px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(23px, 3vw, 31px); letter-spacing: -.04em; line-height: 1.15; }
+    .save-note { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .notice { display: none; margin: -14px 0 20px; border: 1px solid #f2cfbd; border-radius: 10px; background: #fff4ef; padding: 11px 13px; color: #8b3e21; font-size: 12px; line-height: 1.5; }
+    .notice.visible { display: block; }
+
+    .papers-progress { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .paper-progress-card {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 17px 19px;
+    }
+    .paper-progress-card.selected { border-color: #c9c9f5; box-shadow: 0 0 0 2px rgba(91, 91, 214, .08), var(--shadow); }
+    .summary-title { font-size: 13px; font-weight: 750; }
+    .summary-subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .summary-progress { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+    .progress-track { height: 7px; width: 100%; overflow: hidden; border-radius: 99px; background: #edf0f5; }
+    .progress-fill { height: 100%; width: 0; border-radius: inherit; background: var(--accent); transition: width .2s ease; }
+    .progress-value { min-width: 38px; color: var(--accent); font-size: 12px; font-weight: 800; text-align: right; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 25px; }
+    .stat-card { min-width: 0; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); padding: 15px 16px; box-shadow: var(--shadow); }
+    .stat-label { color: var(--muted); font-size: 11px; }
+    .stat-value { display: block; margin-top: 9px; font-size: 23px; font-weight: 780; letter-spacing: -.04em; }
+    .stat-meta { margin-top: 3px; color: #8b94a7; font-size: 10px; }
+    .stat-card.revisions .stat-value { color: var(--green); }
+    .stat-card.pending .stat-value { color: var(--amber); }
+    .stat-card.exams .stat-value { color: var(--accent); }
+
+    .topic-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin: 0 2px 13px; }
+    .topic-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.025em; }
+    .topic-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .topic-tabs { display: none; }
+    .table-card { overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    thead { background: #f8f9fc; }
+    th { padding: 13px 12px; border-bottom: 1px solid var(--line); color: #778198; font-size: 10px; font-weight: 750; letter-spacing: .055em; text-align: center; text-transform: uppercase; white-space: nowrap; }
+    th:nth-child(1) { width: 58px; }
+    th:nth-child(2) { text-align: left; min-width: 300px; }
+    th:last-child { min-width: 130px; }
+    td { padding: 13px 12px; border-bottom: 1px solid #edf0f5; text-align: center; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fbfcff; }
+    td.serial { color: #8892a7; font-size: 11px; font-weight: 700; }
+    td.subtopic { color: #3f4b64; font-size: 12px; line-height: 1.65; text-align: left; white-space: pre-line; }
+    .check-cell { width: 95px; }
+    .check-label { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .check-label input { width: 17px; height: 17px; margin: 0; accent-color: var(--green); cursor: pointer; }
+    .check-label.exam input { accent-color: var(--accent); }
+    .row-status { display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; padding: 5px 9px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .row-status.complete { background: var(--green-soft); color: var(--green); }
+    .row-status.pending { background: var(--amber-soft); color: var(--amber); }
+    .legend { display: flex; flex-wrap: wrap; gap: 15px; padding: 13px 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .legend-mark.pending { background: #e4a53f; }
+    .legend-mark.exam { background: var(--accent); }
+    .empty-state { padding: 28px 20px; color: var(--muted); text-align: center; font-size: 13px; }
+    .mobile-topic-select { display: none; }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 230px minmax(0, 1fr); }
+      .sidebar { padding: 22px 13px; }
+      .main { padding-right: 24px; padding-left: 24px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell { display: block; }
+      .sidebar { padding: 12px 15px; border-right: 0; border-bottom: 1px solid var(--line); gap: 12px; }
+      .brand { padding: 0 2px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+      .nav-label { margin: 3px 2px 7px; }
+      .paper-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .paper-button { justify-content: center; padding: 9px 7px; font-size: 11px; }
+      .topic-nav { display: none; }
+      .sidebar-note { display: none; }
+      .main { padding: 21px 14px 36px; }
+      .topbar { align-items: flex-start; margin-bottom: 20px; }
+      .save-note { padding-top: 4px; font-size: 10px; }
+      .papers-progress { grid-template-columns: 1fr; gap: 8px; }
+      .paper-progress-card { padding: 14px; }
+      .summary-progress { margin-top: 11px; }
+      .stats-grid { gap: 8px; margin-bottom: 21px; }
+      .stat-card { padding: 12px; }
+      .stat-label { font-size: 10px; line-height: 1.4; }
+      .stat-value { margin-top: 7px; font-size: 21px; }
+      .topic-heading { align-items: flex-start; }
+      .topic-heading h2 { font-size: 16px; }
+      .topic-count { font-size: 10px; }
+      .mobile-topic-select { display: block; width: 100%; margin: 0 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 11px 12px; color: var(--ink); font-size: 12px; }
+      .table-card { border-radius: 11px; }
+      table { min-width: 700px; }
+      th { padding: 11px 9px; font-size: 9px; }
+      td { padding: 11px 9px; }
+      td.subtopic { font-size: 11px; }
+      .legend { gap: 10px; padding: 11px; font-size: 9px; }
+      .row-status { padding: 5px 7px; font-size: 9px; }
+      .notice { margin-top: -8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Syllabus navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">G1</div>
+        <div>
+          <div class="brand-name">Group-I Tracker</div>
+          <span class="brand-caption">APPSC · Screening Test</span>
+        </div>
+      </div>
+      <nav aria-label="Papers">
+        <p class="nav-label">Syllabus</p>
+        <div class="paper-nav" id="paper-nav"></div>
+        <div class="topic-nav" id="topic-nav" aria-label="Topics"></div>
+      </nav>
+      <div class="sidebar-note">
+        <strong>Your progress stays yours</strong>
+        Checkmarks are saved in this browser. Your syllabus progress remains available when you return.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Study dashboard</p>
+          <h1>Keep your preparation on track</h1>
+        </div>
+        <div class="save-note"><span class="save-dot" aria-hidden="true"></span>Saved on this device</div>
+      </header>
+      <div class="notice" id="storage-notice" role="alert"></div>
+
+      <section class="papers-progress" aria-label="Overall completion progress by paper">
+        <article class="paper-progress-card" id="progress-paper-1">
+          <div class="summary-title">Paper I — Preliminary</div>
+          <div class="summary-subtitle" id="paper-1-subtitle"></div>
+          <div class="summary-progress">
+            <div class="progress-track" role="progressbar" id="paper-1-progressbar" aria-label="Paper I checklist completion" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-fill" id="paper-1-progress-fill"></div>
+            </div>
+            <span class="progress-value" id="paper-1-progress-value">0%</span>
+          </div>
+        </article>
+        <article class="paper-progress-card" id="progress-paper-2">
+          <div class="summary-title">Paper II — General Aptitude</div>
+          <div class="summary-subtitle" id="paper-2-subtitle"></div>
+          <div class="summary-progress">
+            <div class="progress-track" role="progressbar" id="paper-2-progressbar" aria-label="Paper II checklist completion" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-fill" id="paper-2-progress-fill"></div>
+            </div>
+            <span class="progress-value" id="paper-2-progress-value">0%</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="stats-grid" aria-label="Progress summary">
+        <article class="stat-card">
+          <div class="stat-label">Total subtopics</div>
+          <strong class="stat-value" id="stat-subtopics">0</strong>
+          <div class="stat-meta">In this paper</div>
+        </article>
+        <article class="stat-card revisions">
+          <div class="stat-label">Completed revisions</div>
+          <strong class="stat-value" id="stat-revisions">0</strong>
+          <div class="stat-meta">Revision checks marked</div>
+        </article>
+        <article class="stat-card pending">
+          <div class="stat-label">Pending revisions</div>
+          <strong class="stat-value" id="stat-pending">0</strong>
+          <div class="stat-meta">Out of all revision checks</div>
+        </article>
+        <article class="stat-card exams">
+          <div class="stat-label">Exams attempted</div>
+          <strong class="stat-value" id="stat-exams">0</strong>
+          <div class="stat-meta">Subtopics with practice marked</div>
+        </article>
+      </section>
+
+      <section aria-labelledby="topic-title">
+        <div class="topic-heading">
+          <h2 id="topic-title"></h2>
+          <span class="topic-count" id="topic-count"></span>
+        </div>
+        <label class="nav-label" for="mobile-topic-select" style="display:none">Choose a topic</label>
+        <select class="mobile-topic-select" id="mobile-topic-select" aria-label="Choose a topic"></select>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">S.No</th>
+                  <th scope="col">Subtopic</th>
+                  <th scope="col">Revision 1</th>
+                  <th scope="col">Revision 2</th>
+                  <th scope="col">Revision 3</th>
+                  <th scope="col">Exam attempted</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="syllabus-rows"></tbody>
+            </table>
+          </div>
+          <div class="legend" aria-label="Status legend">
+            <span class="legend-item"><span class="legend-mark"></span>Revision complete</span>
+            <span class="legend-item"><span class="legend-mark pending"></span>Revision pending</span>
+            <span class="legend-item"><span class="legend-mark exam"></span>Exam practice</span>
+            <span class="legend-item">Complete = all 3 revisions and exam attempted</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "appsc-group1-syllabus-progress-v1";
+
+    const papers = [
+      {
+        id: "paper-1",
+        shortName: "Paper I",
+        title: "Paper I — Preliminary",
+        description: "General Studies · 120 marks · 120 questions",
+        topics: [
+          {
+            id: "history-culture",
+            label: "A · History & Culture",
+            subtopics: [
+              "Indus Valley Civilization: Features, Sites, Society, Cultural History, Art and Religion. Vedic Age- Mahajanapadas, Religions-Jainism and Buddhism.\n\nThe Maghadas, the Mauryan, Foreign invasions on India and their impact, the Kushans. The Sathavahanas the Sangam Age, the Sungas, the Gupta Empire -their Administration- Social, Religious and Economic conditions-Art, Architecture, Literature, Science and Technology.",
+              "The Kanauj and their Contributions, South Indian Dynasties - The Badami Chalukyas, the Eastarn Chalukyas, the Rastrakutas, the Kalyani Chalukyas, the Cholas, the Hoyasalas, the Yedavas, the Kakatiyas and the Reddis.",
+              "The Delhi Sultanate, the Vijaynagar Empire and the Mughal Empire, the Bhakti Movement and Sufism - Administration, Economy, Society, Religion, Literature, Arts and Architecture.",
+              "The European Trading companies in India- their struggle for supremacy-with special reference to Bengal, Bombay, Madras, Mysore, Andhra and Nizam, Governor-Generals and Viceroys.",
+              "Indian War of Independence of 1857 - Origin, Nature, causes, consequences and significance with special reference to Concerned State, Religious and Social Reform Movements in 19th century in India and Concerned State, India's Freedom Movement, Revolutionaries in India and Abroad.",
+              "Mahatma Gandhi, his thoughts, Principles and Philosophy. Important Satyagrahas, the Role of Sardar Patel, Subash Chandrabose in Freedom Movement and Post -independence consolidation.\n\nDr. B.R. Ambedkar, his life and contribution to making of Indian Constitution, India after Independence - Reorganization of the States in India."
+            ]
+          },
+          {
+            id: "constitution",
+            label: "B · Constitution & Polity",
+            subtopics: [
+              "Indian Constitution: Evolution, features, Preamble, Fundamental Rights, Fundamental Duties, Directive Principles of State Policy, Amendments, Significant Provisions and Basic Structure.",
+              "Functions and Responsibilities of the Union and the States, Parliament and State Legislatures: Structure, Function, Power and Privileges. Issues and challenges pertaining to Federal Structure: Devolution of Power and Finances up to local levels and Challenges therein.",
+              "Constitutional Authorities: Powers, Functions and Responsibilities - Panchayati Raj - Public Policy and Governance.",
+              "Impact of Liberalization, Privatization and Globalization on Governance - Statutory, Regulatory and Quasi-judicial bodies.",
+              "Rights Issues (Human rights, Women rights, SC/ST rights, Child rights) etc.",
+              "India's Foreign Policy — International Relations — Important Institutions, Agencies and Fora, their structure and mandate - Important Policies and Programmes of Central and State Governments."
+            ]
+          },
+          {
+            id: "economy-planning",
+            label: "C · Economy & Planning",
+            subtopics: [
+              "Basic characteristics of Indian Economy as a developing economy – Economic development since independence objectives and achievements of planning - NITI Ayog and its approach to economic development – Growth and distributive justice - Economic development Human Development Index – India’s rank in the world – Environmental degradation and challenges - Sustainable Development - Environmental Policy",
+              "National Income and its concepts and components –India’s National Accounts – Demographic issues - Poverty and Inequalities – Occupational Structure and Unemployment - Various Schemes of employment and poverty eradication – Issues of Rural Development and Urban Development",
+              "Indian Agriculture –Irrigation and water – Inputs of agriculture – Agricultural Strategy and Agricultural Policy – Agrarian Crisis and land reforms – Agricultural credit – Minimum Support Prices -Malnutrition and Food Security - Indian Industry - Industrial Policy – Make-in India – Start-up and Stand-up programmes – SEZs and Industrial Corridors – Energy and Power policies – Economic Reforms – Liberalisaion, Privatisation and Globalization –International Trade and Balance of Payments – India and WTO",
+              "Financial Institutions – RBI and Monetary Policy – Banking and Financial Sector Reforms – Commercial Banks and NPAs – Financial Markets –Instabilities - Stock Exchanges and SEBI – Indian Tax System and Recent changes – GST and its impact on Commerce and Industry – Centre, States financial relations- Financial Commissions – Sharing of resources and devolution – Public Debt and Public Expenditure - Fiscal Policy and Budget",
+              "i) The characteristics/ basic features of Andhra Pradesh economy after bifurcation in 2014 – Impact of bifurcation on the endowment of natural resources and state revenue – disputes of river water sharing and their impact on irrigation – new challenges to industry and commerce - the new initiatives to develop infrastructure –power and transport -information technology and e-governance – Approaches to development and initiatives in agriculture, industry and social sector – Urbanisation and smart cities – Skill development and employment – social welfare programmes\n\nii) A.P. Reorganisation Act, 2014 – Economic Issues arising out of bifurcation – Central government’s assistance for building a new capital, compensation for loss of revenue, development of backward districts – Issues such as Vizag railway zone, Kadapa steel factory, Dugarajapatnam airport, Express ways and industrial corridors etc., - Special Status and Special Assistance- Controversy - Government’s stand and measure"
+            ]
+          },
+          {
+            id: "geography",
+            label: "D · Geography",
+            subtopics: [
+              "General Geography: Earth in Solar system, Motion of the Earth, Concept of time, Season, Internal Structure of the Earth, Major landfornns and their features. Atmosphere-structure and composition, elements and factors of Climate, Airmasses and Fronts, atmospheric disturbances, climate change. Oceans: Physical, chemical and biological characteristics, Hydrological Distasters, Marine and Continental resources.",
+              "Physical: World, India and concerned State : Major physical divisions, Earthquakes, landslides, Natural drainage, climatic changes and regions, Monsoon, Natural Vegetation, Parks and Sanctuaries, Major Soil types, Rocks and Minerals.",
+              "Social: World, India and concerned State : distribution, density, growth, Sex-ratio, Literacy, Occupational Structure, SC and ST Population, Rural-Urban components, Racial, tribal, religious and linguistic groups, urbanization, migration and metropolitan regions.",
+              "Economic: World, India and concerned State: Major sectors of economy, Agriculture, Industry and Services, their salient features. Basic Industries-Agro, mineral, forest, fuel and manpower based Industries, Transport and Trade, Pattern and Issues."
+            ]
+          }
+        ]
+      },
+      {
+        id: "paper-2",
+        shortName: "Paper II",
+        title: "Paper II — General Aptitude",
+        description: "General Aptitude · 120 marks · 120 questions",
+        topics: [
+          {
+            id: "mental-ability",
+            label: "A · Mental & Administrative Ability",
+            subtopics: [
+              "Logical Reasoning and Analytical Ability.",
+              "Number Series, Coding —Decoding.",
+              "Problems Related to Relations.",
+              "Shapes and their Sub-sections, Venn Diagram.",
+              "Problems based on Clocks, Calendar and Age.",
+              "Number system and order of Magnitude.",
+              "Ratio, proportion and variation.",
+              "Central Tendencies - mean, median, mode — including weighted mean.",
+              "Power and exponent, Square, Square Root, Cube Root, H.C.F. and L.C.M.",
+              "Percentage, Simple and Compound Interest, Profit and loss.",
+              "Time and Work, Time and Distance, Speed and Distance.",
+              "Area and Perimeter of Simple Geometrical Shapes, Volume and Surface Area of Sphere, Cone, Cylinder, cubes and Cuboids.",
+              "Lines, angels and common geometrical figures — properties of transverse and parallel lines, properties of triangles, quadrilateral, rectangle, parallelogram and rhombus.",
+              "Introduction to algebra — BODMAS, simplification of weird symbols.",
+              "Data interpretation, Data Analysis, Data sufficiency, and concepts of Probability.",
+              "Emotional Intelligence: Understanding and analyzing emotions, Dimensions of emotional intelligence, coping with emotions, empathy and coping with stress.",
+              "Social Intelligence, interpersonal skills, Decision making, Critical thinking, problem solving and Assessment of personality."
+            ]
+          },
+          {
+            id: "science-technology",
+            label: "B(i) · Science & Technology",
+            subtopics: [
+              "Science and Technology: Nature and Scope of Science & Technology; Relevance of Science & Technology to the day to day life; National Policy on Science, Technology and Innovation; Institutes and Organization in India promoting integration of Science, Technology and Innovation, their activities and contribution; Contribution of Prominent Indian Scientists.",
+              "Information and Communication Technology (ICT): Nature and Scope of ICT; ICT in day to day life; ICT and Industry; ICT and Governance - Various government schemes promoting use of ICT, E-Governance programmes and services; Netiquettes; Cyber Security Concerns - National Cyber Crime Policy.",
+              "Technology in Space & Defence: Evolution of Indian Space Programme; Indian Space Research Organization (ISRO) — it's activities and achievements; Various Satellite Programmes — Satellites for Telecommunication, Indian Regional Navigation Satellite System (IRNSS), Indian Remote Sensing (IRS) Satellites; Satellites for defence, Eduset or Satellites for academic purposes; Defence Research and Development Organization (DRDO)- vision, mission and activities.",
+              "Energy Requirement and Efficiency: India's existing energy needs and deficit; India's Energy Resources and Dependence, Energy policy of India Government Policies and Programmes. Solar, Wind and Nuclear energy",
+              "Environmental Science: Issues and concerns related to environment; Its legal aspects, policies and treaties for the protection of environment at the national and the international level; Biodiversity- its importance and concerns; Climate Change, International Initiatives (Policies, Protocols) and India's commitment; Forest and Wildlife - Legal framework for Forest and Wildlife Conservation in India; Environmental Hazards, pollution, carbon emission, Global warming. National Action plans on Climate Change and Disaster management.\n\nBiotechnology and Nanotechnology; Nature, Scope and application, Ethical, Social, and Legal issues, Government Policies. Genetic Engineering; Issues related to it and its impact on human life. Health & Environment."
+            ]
+          },
+          {
+            id: "current-events",
+            label: "B(ii) · Current Events",
+            subtopics: [
+              "Current events of Regional, National and International importance"
+            ]
+          }
+        ]
+      }
+    ];
+
+    let progress = {};
+    let activePaperId = papers[0].id;
+    let activeTopicId = papers[0].topics[0].id;
+    const notice = document.getElementById("storage-notice");
+
+    function showStorageError(message) {
+      notice.textContent = message;
+      notice.classList.add("visible");
+    }
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          progress = parsed;
+        } else {
+          showStorageError("Saved progress could not be read because its data is invalid. New changes will be saved from this point onward.");
+        }
+      }
+    } catch (error) {
+      showStorageError("Browser storage is unavailable or saved progress could not be read. Progress may not persist after you leave this page.");
+      console.error("Unable to load APPSC syllabus progress:", error);
+    }
+
+    function getActivePaper() {
+      return papers.find((paper) => paper.id === activePaperId) || papers[0];
+    }
+
+    function getActiveTopic() {
+      const paper = getActivePaper();
+      return paper.topics.find((topic) => topic.id === activeTopicId) || paper.topics[0];
+    }
+
+    function stateKey(paper, topic, index) {
+      return `${paper.id}/${topic.id}/${index}`;
+    }
+
+    function getRowState(key) {
+      const saved = progress[key];
+      return {
+        revisions: Array.isArray(saved && saved.revisions)
+          ? [Boolean(saved.revisions[0]), Boolean(saved.revisions[1]), Boolean(saved.revisions[2])]
+          : [false, false, false],
+        exam: Boolean(saved && saved.exam)
+      };
+    }
+
+    function getPaperStats(paper) {
+      let subtopics = 0;
+      let revisions = 0;
+      let exams = 0;
+      let completedChecks = 0;
+      let totalChecks = 0;
+
+      paper.topics.forEach((topic) => {
+        topic.subtopics.forEach((_, index) => {
+          subtopics += 1;
+          const row = getRowState(stateKey(paper, topic, index));
+          revisions += row.revisions.filter(Boolean).length;
+          exams += Number(row.exam);
+          completedChecks += row.revisions.filter(Boolean).length + Number(row.exam);
+          totalChecks += 4;
+        });
+      });
+
+      return {
+        subtopics,
+        revisions,
+        pending: subtopics * 3 - revisions,
+        exams,
+        percent: totalChecks ? Math.round((completedChecks / totalChecks) * 100) : 0
+      };
+    }
+
+    function getTopicPercent(paper, topic) {
+      const totalChecks = topic.subtopics.length * 4;
+      let completedChecks = 0;
+
+      topic.subtopics.forEach((_, index) => {
+        const row = getRowState(stateKey(paper, topic, index));
+        completedChecks += row.revisions.filter(Boolean).length + Number(row.exam);
+      });
+
+      return totalChecks ? Math.round((completedChecks / totalChecks) * 100) : 0;
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        notice.classList.remove("visible");
+      } catch (error) {
+        showStorageError("Your latest change could not be saved. Check your browser storage settings or available space.");
+        console.error("Unable to save APPSC syllabus progress:", error);
+      }
+    }
+
+    function navigate(paperId, topicId) {
+      const paper = papers.find((item) => item.id === paperId);
+      if (!paper) return;
+      const topic = paper.topics.find((item) => item.id === topicId) || paper.topics[0];
+      window.location.hash = `${paper.id}/${topic.id}`;
+    }
+
+    function readRoute() {
+      const route = window.location.hash.replace(/^#\/?/, "").split("/");
+      const paper = papers.find((item) => item.id === route[0]) || papers[0];
+      const topic = paper.topics.find((item) => item.id === route[1]) || paper.topics[0];
+      activePaperId = paper.id;
+      activeTopicId = topic.id;
+      render();
+    }
+
+    function renderNavigation() {
+      const paperNav = document.getElementById("paper-nav");
+      const topicNav = document.getElementById("topic-nav");
+      const mobileSelect = document.getElementById("mobile-topic-select");
+      paperNav.replaceChildren();
+      topicNav.replaceChildren();
+      mobileSelect.replaceChildren();
+
+      papers.forEach((paper) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `paper-button${paper.id === activePaperId ? " active" : ""}`;
+        button.setAttribute("aria-current", paper.id === activePaperId ? "page" : "false");
+        const number = document.createElement("span");
+        number.className = "paper-number";
+        number.textContent = paper.shortName;
+        const title = document.createElement("span");
+        title.textContent = paper.id === "paper-1" ? "Preliminary" : "General Aptitude";
+        button.append(number, title);
+        button.addEventListener("click", () => navigate(paper.id, paper.topics[0].id));
+        paperNav.append(button);
+      });
+
+      getActivePaper().topics.forEach((topic) => {
+        const link = document.createElement("a");
+        link.href = `#${activePaperId}/${topic.id}`;
+        link.className = `topic-link${topic.id === activeTopicId ? " active" : ""}`;
+        link.setAttribute("aria-current", topic.id === activeTopicId ? "page" : "false");
+        link.setAttribute("aria-label", `${topic.label}, ${getTopicPercent(getActivePaper(), topic)}% complete`);
+        const dot = document.createElement("span");
+        dot.className = "topic-dot";
+        const label = document.createElement("span");
+        label.textContent = topic.label;
+        const percent = document.createElement("span");
+        percent.className = "topic-percent";
+        percent.textContent = `${getTopicPercent(getActivePaper(), topic)}%`;
+        link.append(dot, label, percent);
+        topicNav.append(link);
+
+        const option = document.createElement("option");
+        option.value = topic.id;
+        option.textContent = topic.label;
+        option.selected = topic.id === activeTopicId;
+        mobileSelect.append(option);
+      });
+    }
+
+    function renderRows(paper, topic) {
+      const body = document.getElementById("syllabus-rows");
+      body.replaceChildren();
+
+      topic.subtopics.forEach((subtopic, index) => {
+        const key = stateKey(paper, topic, index);
+        const rowState = getRowState(key);
+        const row = document.createElement("tr");
+        const serial = document.createElement("td");
+        serial.className = "serial";
+        serial.textContent = String(index + 1);
+        row.append(serial);
+
+        const content = document.createElement("td");
+        content.className = "subtopic";
+        content.textContent = subtopic;
+        row.append(content);
+
+        rowState.revisions.forEach((checked, revisionIndex) => {
+          const cell = document.createElement("td");
+          cell.className = "check-cell";
+          const label = document.createElement("label");
+          label.className = "check-label";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = checked;
+          checkbox.setAttribute("aria-label", `Subtopic ${index + 1}, revision ${revisionIndex + 1}`);
+          checkbox.addEventListener("change", () => {
+            const current = getRowState(key);
+            current.revisions[revisionIndex] = checkbox.checked;
+            progress[key] = current;
+            saveProgress();
+            render();
+          });
+          label.append(checkbox);
+          cell.append(label);
+          row.append(cell);
+        });
+
+        const examCell = document.createElement("td");
+        examCell.className = "check-cell";
+        const examLabel = document.createElement("label");
+        examLabel.className = "check-label exam";
+        const examCheckbox = document.createElement("input");
+        examCheckbox.type = "checkbox";
+        examCheckbox.checked = rowState.exam;
+        examCheckbox.setAttribute("aria-label", `Subtopic ${index + 1}, exam attempted`);
+        examCheckbox.addEventListener("change", () => {
+          const current = getRowState(key);
+          current.exam = examCheckbox.checked;
+          progress[key] = current;
+          saveProgress();
+          render();
+        });
+        examLabel.append(examCheckbox);
+        examCell.append(examLabel);
+        row.append(examCell);
+
+        const complete = rowState.revisions.every(Boolean) && rowState.exam;
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        status.className = `row-status ${complete ? "complete" : "pending"}`;
+        status.textContent = complete ? "Complete" : "Pending";
+        statusCell.append(status);
+        row.append(statusCell);
+        body.append(row);
+      });
+    }
+
+    function render() {
+      const paper = getActivePaper();
+      const topic = getActiveTopic();
+      const stats = getPaperStats(paper);
+      const topicStats = {
+        revisions: 0,
+        checks: 0,
+        totalChecks: topic.subtopics.length * 4
+      };
+
+      topic.subtopics.forEach((_, index) => {
+        const state = getRowState(stateKey(paper, topic, index));
+        topicStats.revisions += state.revisions.filter(Boolean).length;
+        topicStats.checks += state.revisions.filter(Boolean).length + Number(state.exam);
+      });
+
+      renderNavigation();
+      papers.forEach((item) => {
+        const itemStats = getPaperStats(item);
+        const paperNumber = item.id === "paper-1" ? "1" : "2";
+        document.getElementById(`progress-${item.id}`).classList.toggle("selected", item.id === activePaperId);
+        document.getElementById(`paper-${paperNumber}-subtitle`).textContent = `${item.description} · ${itemStats.subtopics} subtopics`;
+        document.getElementById(`paper-${paperNumber}-progress-fill`).style.width = `${itemStats.percent}%`;
+        document.getElementById(`paper-${paperNumber}-progress-value`).textContent = `${itemStats.percent}%`;
+        document.getElementById(`paper-${paperNumber}-progressbar`).setAttribute("aria-valuenow", String(itemStats.percent));
+      });
+      document.getElementById("stat-subtopics").textContent = String(stats.subtopics);
+      document.getElementById("stat-revisions").textContent = String(stats.revisions);
+      document.getElementById("stat-pending").textContent = String(stats.pending);
+      document.getElementById("stat-exams").textContent = String(stats.exams);
+      document.getElementById("topic-title").textContent = topic.label;
+      document.getElementById("topic-count").textContent = `${topic.subtopics.length} subtopics · ${topicStats.revisions} of ${topic.subtopics.length * 3} revisions`;
+      renderRows(paper, topic);
+
+      const topicProgress = topicStats.totalChecks
+        ? Math.round((topicStats.checks / topicStats.totalChecks) * 100)
+        : 0;
+      document.getElementById("topic-title").setAttribute("aria-label", `${topic.label}, ${topicProgress}% complete`);
+    }
+
+    document.getElementById("mobile-topic-select").addEventListener("change", (event) => {
+      navigate(activePaperId, event.target.value);
+    });
+    window.addEventListener("hashchange", readRoute);
+    readRoute();
+  </script>
+</body>
+</html>
